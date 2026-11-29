@@ -3,14 +3,9 @@ from typing import Any
 
 
 class BaseAeroplanesAPI(ABC):
-    """Абстрактный класс для работы с API самолетов и геоданных."""
+    """Абстрактный класс для работы с API самолетов."""
 
     @abstractmethod
-    def get_country_coordinates(self, country: str) -> list[float]:
-        """Получить координаты boundingbox (юг, север, запад, восток)."""
-        pass
-
-    @abstractmethod
-    def get_aeroplanes(self, country: str) -> list[dict[str, Any]]:
-        """Получить список самолетов в воздушном пространстве страны."""
+    def get_aeroplanes(self, country: str) -> Any:
+        """Получение списка самолетов по стране."""
         pass

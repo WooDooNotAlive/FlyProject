@@ -1,6 +1,5 @@
 from abc import ABC, abstractmethod
-from typing import Any
-
+from typing import List
 from src.aeroplane import Aeroplane
 
 
@@ -9,17 +8,17 @@ class BaseSaver(ABC):
 
     @abstractmethod
     def add_aeroplane(self, aeroplane: Aeroplane) -> None:
-        """Добавить самолет в хранилище."""
+        """Добавить объект самолета в хранилище."""
         pass
 
     @abstractmethod
     def get_aeroplanes_by_criteria(
-        self, criteria: dict[str, Any]
-    ) -> list[Aeroplane]:
-        """Получить самолеты по критериям."""
+        self, country: str = "", min_alt: float = 0.0
+    ) -> List[Aeroplane]:
+        """Получить список самолетов по критериям."""
         pass
 
     @abstractmethod
     def delete_aeroplane(self, aeroplane: Aeroplane) -> None:
-        """Удалить самолет из хранилища."""
+        """Удалить объект самолета из хранилища."""
         pass

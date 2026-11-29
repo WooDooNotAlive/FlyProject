@@ -1,9 +1,8 @@
-from src.aeroplane import Aeroplane
-from src.api import AeroplanesAPI
+from src.api import APIAdapter
 from src.json_saver import JSONSaver
 from src.utils import (
-    filter_aeroplanes,
-    get_aeroplanes_by_altitude,
+    filter_by_altitude_range,
+    filter_by_country,
     get_top_aeroplanes,
     print_aeroplanes,
     sort_aeroplanes,
@@ -11,56 +10,57 @@ from src.utils import (
 
 
 def user_interaction() -> None:
-    """Консольное взаимодействие с пользователем."""
-    print("=" * 75)
-    print("✈️  Система отслеживания самолетов (PlaneTracker)")
-    print("=" * 75)
+    """Функция для взаимодействия с пользователем через консоль."""
+    print("=" * 60)
+    print("Добро пожаловать в сервис отслеживания самолетов PlaneTracker!")
+    print("=" * 60)
 
-    api = AeroplanesAPI()
-    json_saver = JSONSaver()
-
-    country = input("Введите название страны (например, Spain): ").strip()
-    if not country:
-        country = "Spain"
-        print("Страна не введена, выбрана по умолчанию: Spain")
-
-    print(f"\n📡 Запрашиваем границы и воздушные суда для: {country}...")
-    raw_states = api.get_aeroplanes(country)
-
-    if not raw_states:
-        print("❌ Не удалось получить данные (или воздушное пространство пусто).")
+    country_search = input(
+        "Введите страну для поиска активных рейсов (например, Canada): "
+    ).strip()
+    if not country_search:
+        print("Страна не указана. Завершение работы.")
         return
 
-    aeroplanes = Aeroplane.cast_to_object_list(raw_states)
-    print(f"✅ Найдено самолетов в небе: {len(aeroplanes)}")
+    api = APIAdapter()
+    print(f"\nЗапрос данных о воздушном пространстве: {country_search}...")
+    planes_data = api.get_aeroplanes(country_search)
 
-    # Сохраняем первые 10 самолетов в JSON
-    for plane in aeroplanes[:10]:
-        json_saver.add_aeroplane(plane)
+    if not planes_data:
+        print("Не удалось получить данные или нет активных самолетов.")
+        return
+
+    saver = JSONSaver()
+    for plane in planes_data:
+        saver.add_aeroplane(plane)
+
+    print(f"Успешно сохранено самолетов в базу: {len(planes_data)}")
 
     try:
-        top_n_str = input(
-            "\nВведите количество самолетов для вывода в топ N: "
-        ).strip()
-        top_n = int(top_n_str) if top_n_str else 5
+        top_n = int(
+            input("\nСколько топ-самолетов вывести по высоте? ").strip()
+        )
     except ValueError:
-        print("Некорректный ввод числа, будет выведено топ 5.")
         top_n = 5
 
-    countries_filter = input(
-        "Введите страны регистрации для фильтрации через пробел (или Enter): "
-    ).split()
-
-    alt_range = input(
-        "Введите диапазон высот полета (например, 5000 - 12000 или Enter): "
+    country_filter = input(
+        "Введите страну регистрации для фильтрации (или Enter для всех): "
     ).strip()
 
-    filtered = filter_aeroplanes(aeroplanes, countries_filter)
-    ranged = get_aeroplanes_by_altitude(filtered, alt_range)
-    sorted_planes = sort_aeroplanes(ranged, reverse=True)
+    alt_range = input(
+        "Введите диапазон высоты в метрах (например, 5000-11000 или Enter): "
+    ).strip()
+
+    filtered_planes = planes_data
+    if country_filter:
+        filtered_planes = filter_by_country(filtered_planes, country_filter)
+
+    if alt_range:
+        filtered_planes = filter_by_altitude_range(filtered_planes, alt_range)
+
+    sorted_planes = sort_aeroplanes(filtered_planes)
     top_planes = get_top_aeroplanes(sorted_planes, top_n)
 
-    print(f"\n🏆 Топ-{len(top_planes)} самолетов по высоте полета:")
     print_aeroplanes(top_planes)
 
 

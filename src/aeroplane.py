@@ -1,104 +1,130 @@
-from typing import Any
+from typing import Any, Dict, List
 
 
 class Aeroplane:
-    """Класс самолета с валидацией и сравнением по высоте и скорости."""
+    """Класс, представляющий самолет с параметрами полета."""
 
-    callsign: str
-    origin_country: str
-    velocity: float
-    altitude: float
+    __slots__ = ("callsign", "origin_country", "velocity", "altitude")
 
     def __init__(
         self,
         callsign: str,
         origin_country: str,
-        velocity: float | None,
-        altitude: float | None,
+        velocity: float,
+        altitude: float,
     ) -> None:
-        """Инициализация объекта с валидацией атрибутов."""
         self.callsign = callsign.strip() if callsign else "UNKNOWN"
-        self.origin_country = origin_country if origin_country else "Unknown"
+        self.origin_country = origin_country if origin_country else "UNKNOWN"
+        self.velocity = self._validate_numeric(velocity)
+        self.altitude = self._validate_numeric(altitude)
 
-        if velocity is not None and float(velocity) >= 0:
-            self.velocity = float(velocity)
-        else:
-            self.velocity = 0.0
+    @staticmethod
+    def _validate_numeric(value: Any) -> float:
+        """Валидирует числовые значения скорости и высоты."""
+        if value is None:
+            return 0.0
+        try:
+            val = float(value)
+            return val if val >= 0 else 0.0
+        except (ValueError, TypeError):
+            return 0.0
 
-        if altitude is not None and float(altitude) >= 0:
-            self.altitude = float(altitude)
-        else:
-            self.altitude = 0.0
+    def __repr__(self) -> str:
+        return (
+            f"Aeroplane(callsign='{self.callsign}', "
+            f"origin_country='{self.origin_country}', "
+            f"velocity={self.velocity}, altitude={self.altitude})"
+        )
 
     def __str__(self) -> str:
-        """Строковое отображение самолета для пользователя."""
         return (
             f"Рейс: {self.callsign:<8} | "
             f"Страна: {self.origin_country:<15} | "
-            f"Высота: {self.altitude:8.1f} м | "
-            f"Скорость: {self.velocity:6.1f} м/с"
-        )
-
-    def __repr__(self) -> str:
-        """Отладочное отображение объекта."""
-        return (
-            f"Aeroplane('{self.callsign}', '{self.origin_country}', "
-            f"{self.velocity}, {self.altitude})"
+            f"Высота: {self.altitude:>8.1f} м | "
+            f"Скорость: {self.velocity:>6.1f} м/с"
         )
 
     def __eq__(self, other: Any) -> bool:
-        """Проверка на равенство по высоте и скорости."""
         if not isinstance(other, Aeroplane):
             return False
-        return (
-            self.altitude == other.altitude and self.velocity == other.velocity
+        return (self.altitude, self.velocity) == (
+            other.altitude,
+            other.velocity,
         )
 
-    def __lt__(self, other: "Aeroplane") -> bool:
-        """Сравнение: сначала по высоте, при равенстве — по скорости."""
+    def __lt__(self, other: Any) -> bool:
         if not isinstance(other, Aeroplane):
-            raise TypeError("Сравнивать можно только объекты Aeroplane")
-        if self.altitude == other.altitude:
-            return self.velocity < other.velocity
-        return self.altitude < other.altitude
+            return NotImplemented
+        return (self.altitude, self.velocity) < (
+            other.altitude,
+            other.velocity,
+        )
 
-    def __le__(self, other: "Aeroplane") -> bool:
-        return self < other or self == other
-
-    def __gt__(self, other: "Aeroplane") -> bool:
+    def __le__(self, other: Any) -> bool:
         if not isinstance(other, Aeroplane):
-            raise TypeError("Сравнивать можно только объекты Aeroplane")
-        return not self <= other
+            return NotImplemented
+        return (self.altitude, self.velocity) <= (
+            other.altitude,
+            other.velocity,
+        )
 
-    def __ge__(self, other: "Aeroplane") -> bool:
-        return self > other or self == other
+    def __gt__(self, other: Any) -> bool:
+        if not isinstance(other, Aeroplane):
+            return NotImplemented
+        return (self.altitude, self.velocity) > (
+            other.altitude,
+            other.velocity,
+        )
+
+    def __ge__(self, other: Any) -> bool:
+        if not isinstance(other, Aeroplane):
+            return NotImplemented
+        return (self.altitude, self.velocity) >= (
+            other.altitude,
+            other.velocity,
+        )
 
     @classmethod
-    def cast_to_object_list(
-        cls, states_data: list[list[Any]]
-    ) -> list["Aeroplane"]:
-        """Преобразует списки векторов состояния OpenSky в объекты."""
-        aeroplanes: list[Aeroplane] = []
-        for state in states_data:
-            if not state or len(state) < 10:
-                continue
-            callsign = state[1] if state[1] else "UNKNOWN"
-            country = state[2] if state[2] else "Unknown"
-            altitude = state[7] if state[7] is not None else state[13]
-            velocity = state[9]
-
-            aeroplanes.append(
-                cls(
-                    callsign=str(callsign),
-                    origin_country=str(country),
-                    velocity=velocity,
-                    altitude=altitude,
+    def cast_to_object_list(cls, planes_data: Any) -> List["Aeroplane"]:
+        """Преобразует список данных API или словарей в список объектов."""
+        if not planes_data or not isinstance(planes_data, list):
+            return []
+        result: List["Aeroplane"] = []
+        for item in planes_data:
+            if isinstance(item, dict):
+                result.append(
+                    cls(
+                        callsign=item.get("callsign", ""),
+                        origin_country=item.get("origin_country", ""),
+                        velocity=item.get("velocity", 0.0),
+                        altitude=item.get("altitude", 0.0),
+                    )
                 )
-            )
-        return aeroplanes
+            elif isinstance(item, (list, tuple)) and len(item) >= 10:
+                callsign = item[1].strip() if item[1] else "UNKNOWN"
+                country = item[2].strip() if item[2] else "UNKNOWN"
+                velocity = item[9] if item[9] is not None else 0.0
+                altitude = (
+                    item[7]
+                    if item[7] is not None
+                    else (
+                        item[13]
+                        if len(item) > 13 and item[13] is not None
+                        else 0.0
+                    )
+                )
+                result.append(
+                    cls(
+                        callsign=callsign,
+                        origin_country=country,
+                        velocity=velocity,
+                        altitude=altitude,
+                    )
+                )
+        return result
 
-    def to_dict(self) -> dict[str, Any]:
-        """Преобразование объекта в словарь для сохранения в файл."""
+    def to_dict(self) -> Dict[str, Any]:
+        """Возвращает словарь с атрибутами самолета."""
         return {
             "callsign": self.callsign,
             "origin_country": self.origin_country,

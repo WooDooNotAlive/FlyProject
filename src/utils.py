@@ -1,61 +1,65 @@
+from typing import List
 from src.aeroplane import Aeroplane
 
 
-def filter_aeroplanes(
-    aeroplanes: list[Aeroplane], countries: list[str]
-) -> list[Aeroplane]:
-    """Фильтрация самолетов по странам регистрации."""
-    if not countries:
-        return aeroplanes
-    countries_lower = [c.lower() for c in countries]
+def filter_by_country(
+    planes: List[Aeroplane], country: str
+) -> List[Aeroplane]:
+    """Фильтрует самолеты по стране происхождения."""
+    if not country:
+        return planes
+    target = country.lower().strip()
     return [
-        plane
-        for plane in aeroplanes
-        if plane.origin_country.lower() in countries_lower
+        p for p in planes if p.origin_country.lower() == target
     ]
 
 
-def get_aeroplanes_by_altitude(
-    aeroplanes: list[Aeroplane], altitude_range: str
-) -> list[Aeroplane]:
-    """Фильтрация самолетов по диапазону высот (например, '5000 - 10000')."""
-    if not altitude_range or "-" not in altitude_range:
-        return aeroplanes
+def filter_by_altitude_range(
+    planes: List[Aeroplane], alt_range: str
+) -> List[Aeroplane]:
+    """Фильтрует самолеты по диапазону высот (формат: min - max или min)."""
+    if not alt_range or not alt_range.strip():
+        return planes
+
+    parts = [p.strip() for p in alt_range.replace("-", " ").split()]
     try:
-        min_alt_str, max_alt_str = altitude_range.split("-")
-        min_alt = float(min_alt_str.strip())
-        max_alt = float(max_alt_str.strip())
-        return [
-            plane
-            for plane in aeroplanes
-            if min_alt <= plane.altitude <= max_alt
-        ]
+        if len(parts) == 1:
+            min_alt = float(parts[0])
+            max_alt = float("inf")
+        elif len(parts) >= 2:
+            min_alt = float(parts[0])
+            max_alt = float(parts[1])
+        else:
+            return planes
     except ValueError:
-        return aeroplanes
+        return planes
+
+    return [p for p in planes if min_alt <= p.altitude <= max_alt]
 
 
-def sort_aeroplanes(
-    aeroplanes: list[Aeroplane], reverse: bool = True
-) -> list[Aeroplane]:
-    """Сортировка самолетов по высоте (по умолчанию DESC — по убыванию)."""
-    return sorted(aeroplanes, reverse=reverse)
+def sort_aeroplanes(planes: List[Aeroplane]) -> List[Aeroplane]:
+    """Сортирует самолеты по убыванию высоты и скорости."""
+    return sorted(planes, reverse=True)
 
 
 def get_top_aeroplanes(
-    aeroplanes: list[Aeroplane], top_n: int
-) -> list[Aeroplane]:
-    """Получение топ-N самолетов."""
+    planes: List[Aeroplane], top_n: int
+) -> List[Aeroplane]:
+    """Возвращает первые N самолетов из списка."""
     if top_n <= 0:
         return []
-    return aeroplanes[:top_n]
+    return planes[:top_n]
 
 
-def print_aeroplanes(aeroplanes: list[Aeroplane]) -> None:
-    """Человекочитаемый вывод списка самолетов в консоль."""
-    if not aeroplanes:
-        print("Самолеты не найдены по заданным критериям.")
+def print_aeroplanes(planes: List[Aeroplane]) -> None:
+    """Выводит информацию о самолетах в красивом виде."""
+    if not planes:
+        print("\nСписок самолетов пуст.")
         return
-    print("-" * 75)
-    for index, plane in enumerate(aeroplanes, start=1):
-        print(f"{index:>3}. {plane}")
-    print("-" * 75)
+
+    print("\n" + "=" * 65)
+    print(f"{'НАЙДЕННЫЕ САМОЛЕТЫ':^65}")
+    print("=" * 65)
+    for index, plane in enumerate(planes, start=1):
+        print(f"{index:>2}. {plane}")
+    print("=" * 65)

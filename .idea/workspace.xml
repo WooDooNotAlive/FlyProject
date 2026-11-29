@@ -11,7 +11,12 @@
       <change beforePath="$PROJECT_DIR$/src/api.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/api.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/base_api.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/base_api.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/base_saver.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/base_saver.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/json_saver.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/json_saver.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/utils.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/utils.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tests/test_aeroplane.py" beforeDir="false" afterPath="$PROJECT_DIR$/tests/test_aeroplane.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tests/test_api.py" beforeDir="false" afterPath="$PROJECT_DIR$/tests/test_api.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tests/test_json_saver.py" beforeDir="false" afterPath="$PROJECT_DIR$/tests/test_json_saver.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tests/test_utils.py" beforeDir="false" afterPath="$PROJECT_DIR$/tests/test_utils.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
